@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Diagnóstica Física II-ECN2405</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --accent: #3182ce;
+            --bg: #e2e8f0;
+            --text: #2d3748;
+            --white: #ffffff;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Contenedor principal para centrar la ventana de la prueba */
+        #app-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* Diseño tipo "Ventana" o Tarjeta Flotante */
+        .container {
+            background: var(--white);
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            max-width: 600px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2, h3 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+        }
+
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary);
+        }
+
+        .concept-box {
+            background-color: #ebf8ff;
+            padding: 15px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.95rem;
+        }
+
+        .situation-box {
+            background-color: #fffaf0;
+            padding: 15px;
+            border-left: 4px solid #dd6b20;
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.95rem;
+        }
+
+        .question-box {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f7fafc;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .option-label:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .option-label input[type="radio"] {
+            transform: scale(1.2);
+        }
+
+        p.text-center {
+            text-align: center;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .error-msg {
+            color: #e53e3e;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* Estilos del reporte PDF que tomará el 100% de la pantalla temporalmente */
+        #pdf-content {
+            padding: 20px;
+            font-size: 14px;
+            display: none; 
+            background: white;
+            color: black;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .pdf-header { text-align: center; margin-bottom: 20px; }
+        .pdf-item { margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; page-break-inside: avoid; }
+        .pdf-item h4 { color: var(--primary); margin-bottom: 10px; }
+        .correct-answer { color: #2f855a; font-weight: bold; }
+        .incorrect-answer { color: #c53030; font-weight: bold; }
+        .quote { font-style: italic; text-align: center; margin-top: 30px; color: #718096; font-size: 0.9rem; }
+
+        @media (max-width: 480px) {
+            .container { padding: 25px 20px; }
+            h2 { font-size: 1.3rem; }
+            .option-label { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-wrapper">
+        <div class="container">
+            <div id="screen-blocked" class="screen">
+                <h2>Acceso Denegado</h2>
+                <p class="text-center">Ya has completado la Prueba Diagnóstica de Física II-ECN2405.</p>
+                <p class="text-center">Tus respuestas han sido registradas y no puedes volver a tomar la prueba desde este navegador.</p>
+            </div>
+
+            <div id="screen-auth" class="screen active">
+                <h2>Prueba Diagnóstica</h2>
+                <h3>Física II-ECN2405</h3>
+                <br>
+                <div class="form-group">
+                    <label for="studentName">Nombre completo:</label>
+                    <input type="text" id="studentName" placeholder="Ej. Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="studentReg">Número de Registro:</label>
+                    <input type="text" id="studentReg" placeholder="Ej. 0801200512345">
+                </div>
+                <button onclick="startInstructions()">Ingresar a la Prueba</button>
+                <p id="auth-error" class="error-msg">Por favor, completa ambos campos para continuar.</p>
+            </div>
+
+            <div id="screen-instructions" class="screen">
+                <h2>Instrucciones</h2>
+                <p class="text-center">Lee con atención cada concepto y la situación planteada en las siguientes pantallas. Luego selecciona la opción que consideres correcta.</p>
+                <p class="text-center">Al finalizar, se generará un documento con tus resultados.</p>
+                <button onclick="startQuiz()">Comenzar</button>
+            </div>
+
+            <div id="screen-quiz" class="screen">
+                <h2 id="q-title"></h2>
+                <div class="concept-box" id="q-concept"></div>
+                <div class="situation-box" id="q-situation"></div>
+                <div class="question-box" id="q-question"></div>
+                <div class="options" id="q-options"></div>
+                <p id="quiz-error" class="error-msg">Debes seleccionar una respuesta para avanzar.</p>
+                <button onclick="nextQuestion()" id="btn-next">Siguiente Pregunta</button>
+            </div>
+
+            <div id="screen-final" class="screen">
+                <h2>Prueba Completada</h2>
+                <p class="text-center">Has finalizado la prueba con éxito.</p>
+                <p class="text-center"><strong>Estamos generando tu documento PDF...</strong></p>
+                <p class="text-center" style="font-size: 0.85rem; color: #718096; margin-top: 20px;">La descarga comenzará automáticamente.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="pdf-content"></div>
+
+    <script>
+        const quizData = [
+            {
+                title: "Ítem 1 (Oscilaciones - Período)",
+                concept: "El período (T) es el tiempo que tarda un objeto en completar una oscilación o ciclo completo (por ejemplo, ir y volver a la posición inicial).",
+                situation: "Si decimos que un péndulo tiene un período de 2.5 segundos.",
+                question: "¿Qué interpretación es correcta?",
+                options: [
+                    "a) En 1 segundo el péndulo da 2.5 oscilaciones.",
+                    "b) En 2.5 segundos el péndulo da 2.5 oscilaciones.",
+                    "c) En 2.5 segundos el péndulo da 1 oscilación completa.",
+                    "d) En 1 segundo el péndulo da 1 oscilación completa."
+                ],
+                correct: 2 // c
+            },
+            {
+                title: "Ítem 2 (Oscilaciones - Frecuencia)",
+                concept: "La frecuencia (f) es el número de oscilaciones o ciclos que realiza un objeto en un segundo. Se mide en Hertz (Hz).",
+                situation: "Un diapasón vibra con una frecuencia de 440 Hz.",
+                question: "¿Qué significa esto?",
+                options: [
+                    "a) El diapasón tarda 440 segundos en dar una vibración.",
+                    "b) En 1 segundo, el diapasón da 440 vibraciones completas.",
+                    "c) En 440 segundos, el diapasón da 1 vibración.",
+                    "d) El diapasón vibra solo 440 veces en total."
+                ],
+                correct: 1 // b
+            },
+            {
+                title: "Ítem 3 (Ondas - Longitud de onda)",
+                concept: "La longitud de onda (\\(\\lambda\\)) es la distancia entre dos puntos equivalentes de una onda (por ejemplo, entre dos crestas consecutivas).",
+                situation: "Se mide una onda en una cuerda y se determina que su longitud de onda es de 0.8 metros.",
+                question: "¿Qué interpretación es correcta?",
+                options: [
+                    "a) La cresta de la onda se mueve 0.8 metros en 1 segundo.",
+                    "b) La distancia entre dos crestas consecutivas es de 0.8 metros.",
+                    "c) La onda tarda 0.8 segundos en dar un ciclo completo.",
+                    "d) La onda completa 0.8 ciclos en 1 segundo."
+                ],
+                correct: 1 // b
+            },
+            {
+                title: "Ítem 4 (Ondas - Rapidez de propagación)",
+                concept: "La rapidez de una onda (v) es la distancia que recorre un frente de onda por unidad de tiempo. Se relaciona con la frecuencia y la longitud de onda mediante: \\(v=\\lambda\\cdot f\\).",
+                situation: "Una onda en el agua tiene una frecuencia de 2 Hz y una longitud de onda de 0.5 metros.",
+                question: "¿Qué distancia recorre esta onda en 1 segundo?",
+                options: [
+                    "a) 0.5 metros",
+                    "b) 2 metros",
+                    "c) 1 metro",
+                    "d) 4 metros"
+                ],
+                correct: 2 // c
+            },
+            {
+                title: "Ítem 5 (Sonido - Efecto Doppler)",
+                concept: "El efecto Doppler es el cambio en la frecuencia percibida de una onda (como el sonido) cuando hay movimiento relativo entre la fuente y el observador.",
+                situation: "Un automóvil se acerca a usted tocando el claxon con un sonido de frecuencia constante. Justo cuando pasa frente a usted y comienza a alejarse.",
+                question: "¿Qué cambio percibe usted en el sonido del claxon?",
+                options: [
+                    "a) El sonido se escucha más agudo cuando se acerca y más grave cuando se aleja.",
+                    "b) El sonido se escucha más grave cuando se acerca y más agudo cuando se aleja.",
+                    "c) El sonido no cambia de tono en ningún momento.",
+                    "d) El sonido se vuelve más fuerte cuando se acerca y más débil cuando se aleja."
+                ],
+                correct: 0 // a
+            },
+            {
+                title: "Ítem 6 (Fluidos - Presión)",
+                concept: "La presión (P) es la fuerza ejercida perpendicularmente sobre una superficie dividida entre el área de esa superficie: \\(P=F/A\\).",
+                situation: "Se aplica la misma fuerza de 100 N sobre dos superficies diferentes: una de \\(1~m^{2}\\) y otra de \\(5~m^{2}\\).",
+                question: "¿Qué relación existe entre las presiones?",
+                options: [
+                    "a) La presión es la misma en ambas superficies.",
+                    "b) La presión es 5 veces mayor en la superficie de \\(1~m^{2}\\).",
+                    "c) La presión es 5 veces mayor en la superficie de \\(5~m^{2}\\).",
+                    "d) No se puede determinar sin conocer la fuerza exacta."
+                ],
+                correct: 1 // b
+            },
+            {
+                title: "Ítem 7 (Fluidos - Principio de Arquímedes)",
+                concept: "El principio de Arquímedes dice que todo cuerpo sumergido en un fluido recibe un empuje vertical hacia arriba igual al peso del fluido que desaloja.",
+                situation: "Un mismo objeto se sumerge completamente primero en agua dulce y luego en agua salada (el agua salada es más densa).",
+                question: "¿Qué sucede con el empuje?",
+                options: [
+                    "a) Es mayor en el agua salada porque desaloja más volumen.",
+                    "b) Es mayor en el agua dulce porque es menos densa.",
+                    "c) Es igual en ambos líquidos porque el volumen del objeto es el mismo.",
+                    "d) Es mayor en el agua salada porque el peso del agua desalojada es mayor."
+                ],
+                correct: 3 // d
+            },
+            {
+                title: "Ítem 8 (Termodinámica - Calor específico)",
+                concept: "El calor específico (c) es la cantidad de calor necesaria para elevar \\(1^{\\circ}C\\) la temperatura de 1 kg de una sustancia.",
+                situation: "El agua tiene un calor específico de 4184 \\(J/(kg\\cdot^{\\circ}C)\\) y el hierro tiene un calor específico de 450 \\(J/(kg\\cdot^{\\circ}C)\\).",
+                question: "Si se aplica la misma cantidad de calor a 1 kg de agua y a 1 kg de hierro, ¿qué sucede?",
+                options: [
+                    "a) El agua aumenta más su temperatura porque tiene mayor calor específico.",
+                    "b) El hierro aumenta más su temperatura porque tiene menor calor específico.",
+                    "c) Ambos aumentan su temperatura en la misma cantidad.",
+                    "d) El hierro no aumenta su temperatura porque es metal."
+                ],
+                correct: 1 // b
+            },
+            {
+                title: "Ítem 9 (Termodinámica - Primera Ley)",
+                concept: "La primera ley de la termodinámica establece que el cambio en la energía interna de un sistema (\\(\\Delta U\\)) es igual al calor que recibe (Q) menos el trabajo que realiza (W): \\(\\Delta U=Q-W\\).",
+                situation: "Un gas absorbe 500 J de calor y realiza 300 J de trabajo sobre su entorno.",
+                question: "¿Qué ocurre con su energía interna?",
+                options: [
+                    "a) Aumenta en 800 J",
+                    "b) Disminuye en 200 J",
+                    "c) Aumenta en 200 J",
+                    "d) No cambia"
+                ],
+                correct: 2 // c
+            },
+            {
+                title: "Ítem 10 (Termodinámica - Eficiencia de máquina térmica)",
+                concept: "La eficiencia (\\(\\eta\\)) de una máquina térmica es el porcentaje del calor absorbido de la fuente caliente (Qc) que se convierte en trabajo útil (W). Se calcula como: \\(\\eta=W/Qc\\)",
+                situation: "Una máquina térmica absorbe 2000 J de una fuente caliente y realiza 800 J de trabajo útil.",
+                question: "¿Qué porcentaje de la energía absorbida se convierte en trabajo?",
+                options: [
+                    "a) 40%",
+                    "b) 60%",
+                    "c) 80%",
+                    "d) 20%"
+                ],
+                correct: 0 // a
+            }
+        ];
+
+        let currentQIndex = 0;
+        let studentData = { name: '', reg: '' };
+        let userAnswers = [];
+        const KEY_STORAGE = 'fisicaII_ecn2405_completed';
+
+        window.onload = function() {
+            if (localStorage.getItem(KEY_STORAGE) === 'true') {
+                showScreen('screen-blocked');
+            }
+        };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startInstructions() {
+            const name = document.getElementById('studentName').value.trim();
+            const reg = document.getElementById('studentReg').value.trim();
+            
+            if (!name || !reg) {
+                document.getElementById('auth-error').style.display = 'block';
+                return;
+            }
+            
+            studentData.name = name;
+            studentData.reg = reg;
+            document.getElementById('auth-error').style.display = 'none';
+            showScreen('screen-instructions');
+        }
+
+        function startQuiz() {
+            currentQIndex = 0;
+            userAnswers = [];
+            showScreen('screen-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQIndex];
+            document.getElementById('q-title').innerHTML = q.title;
+            document.getElementById('q-concept').innerHTML = `<strong>Concepto:</strong> ${q.concept}`;
+            document.getElementById('q-situation').innerHTML = `<strong>Situación:</strong> ${q.situation}`;
+            document.getElementById('q-question').innerHTML = `<strong>Pregunta:</strong> ${q.question}`;
+            
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.innerHTML = `
+                    <input type="radio" name="option" value="${index}">
+                    <span>${opt}</span>
+                `;
+                label.onclick = function() {
+                    this.querySelector('input[type="radio"]').checked = true;
+                };
+                optionsContainer.appendChild(label);
+            });
+
+            if (currentQIndex === quizData.length - 1) {
+                document.getElementById('btn-next').innerText = "Finalizar Prueba";
+            }
+
+            document.getElementById('quiz-error').style.display = 'none';
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function nextQuestion() {
+            const selected = document.querySelector('input[name="option"]:checked');
+            if (!selected) {
+                document.getElementById('quiz-error').style.display = 'block';
+                return;
+            }
+
+            userAnswers.push(parseInt(selected.value));
+
+            if (currentQIndex < quizData.length - 1) {
+                currentQIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            showScreen('screen-final');
+            localStorage.setItem(KEY_STORAGE, 'true'); 
+            generatePDF();
+        }
+
+        function generatePDF() {
+            let score = 0;
+            let htmlContent = `
+                <div class="pdf-header">
+                    <h2>Prueba Diagnóstica - Física II-ECN2405</h2>
+                    <p><strong>Nombre:</strong> ${studentData.name} | <strong>Registro:</strong> ${studentData.reg}</p>
+                    <hr>
+                </div>
+            `;
+
+            quizData.forEach((q, index) => {
+                const userAnswerIdx = userAnswers[index];
+                const isCorrect = userAnswerIdx === q.correct;
+                if (isCorrect) score++;
+
+                htmlContent += `
+                    <div class="pdf-item">
+                        <h4>${q.title}</h4>
+                        <p><strong>Concepto:</strong> ${q.concept}</p>
+                        <p><strong>Situación:</strong> ${q.situation}</p>
+                        <p><strong>Pregunta:</strong> ${q.question}</p>
+                        <p><strong>Tu respuesta:</strong> <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">${q.options[userAnswerIdx]}</span></p>
+                        ${!isCorrect ? `<p><strong>Respuesta Correcta:</strong> <span class="correct-answer">${q.options[q.correct]}</span></p>` : ''}
+                    </div>
+                `;
+            });
+
+            // 10 ítems, valor de 1% cada uno. La nota final es directamente el score.
+            let notaFinal = score; 
+            let observacion = "";
+            if (score >= 9) observacion = "Excelente dominio de los conceptos iniciales.";
+            else if (score >= 7) observacion = "Muy buen nivel, listos para profundizar.";
+            else if (score >= 4) observacion = "Se requiere repasar conceptos básicos de la unidad.";
+            else observacion = "Requiere estudio intensivo de nivelación.";
+
+            htmlContent += `
+                <div style="background-color:#f7fafc; padding:20px; border-radius:8px; margin-top:30px; border: 2px solid #e2e8f0; page-break-inside: avoid;">
+                    <h3 style="color: #1a365d; margin-bottom: 15px; text-align: center;">Resultados Finales</h3>
+                    <p style="font-size: 1.1rem; margin-bottom: 10px;"><strong>Respuestas Correctas:</strong> ${score} de ${quizData.length}</p>
+                    <p style="font-size: 1.2rem; margin-bottom: 10px; color: #2b6cb0;"><strong>Nota Final Obtenida: ${notaFinal}% </strong> <span style="font-size: 0.9rem; color: #4a5568;">(Valor total de la prueba: 10%)</span></p>
+                    <p style="font-size: 1.1rem;"><strong>Observación:</strong> ${observacion}</p>
+                </div>
+                <div class="quote">
+                    <p>"When you can measure what you are speaking about, and express it in numbers, you know something about it."</p>
+                    <p>- William Thomson (Lord Kelvin)</p>
+                </div>
+            `;
+
+            const pdfContainer = document.getElementById('pdf-content');
+            const appWrapper = document.getElementById('app-wrapper');
+
+            // Insertamos el contenido en el contenedor oculto
+            pdfContainer.innerHTML = htmlContent;
+
+            // Técnica para evitar espacios o PDFs en blanco:
+            // Ocultamos la ventana centrada y mostramos el reporte principal 
+            // Esto permite que html2canvas lo capture desde el píxel 0,0 sin confundirse.
+            appWrapper.style.display = 'none';
+            pdfContainer.style.display = 'block'; 
+
+            if (window.MathJax) {
+                MathJax.typesetPromise([pdfContainer]).then(() => {
+                    const opt = {
+                        margin:       [15, 15, 15, 15],
+                        filename:     `Resultados_${studentData.name.replace(/\s+/g, '_')}.pdf`,
+                        image:        { type: 'jpeg', quality: 0.98 },
+                        html2canvas:  { scale: 2, useCORS: true }, 
+                        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    };
+
+                    html2pdf().set(opt).from(pdfContainer).save().then(() => {
+                        // Una vez finaliza, volvemos a ocultar el reporte y mostramos la pantalla de "Prueba Completada"
+                        pdfContainer.style.display = 'none';
+                        appWrapper.style.display = 'flex';
+                    });
+                });
+            }
+        }
+    </script>
+</body>
+</html>
